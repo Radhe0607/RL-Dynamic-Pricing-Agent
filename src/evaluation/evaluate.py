@@ -263,6 +263,7 @@ def run_evaluation(
             max_steps=cfg.max_steps_per_episode,
             n_episodes=n_episodes,
             n_actions=cfg.action_size,
+            seed=seed,
         )
         run_analytics(
             episode_data=ep_data,
