@@ -5,6 +5,7 @@ from src.environment.pricing_env import PricingEnvironment
 from src.evaluation.comparison import _run_strategy_episode
 from src.evaluation.evaluate import _run_greedy_episode
 from src.evaluation.eval_summary_export import build_eval_summary
+from src.evaluation.env_visualization import collect_episode_data
 
 
 class FixedPolicy:
@@ -22,6 +23,19 @@ class EvaluationSeedTests(unittest.TestCase):
         summary = build_eval_summary({"avg_reward": 1.5})
 
         self.assertIsNone(summary["seed"])
+
+    def test_visualization_collection_uses_seeded_environment_transitions(self):
+        env = PricingEnvironment(horizon=5, initial_inventory=20, demand_noise=0)
+        strategy = FixedPriceStrategy(action=0)
+
+        first = collect_episode_data(strategy, env, max_steps=5, n_episodes=2, seed=11)
+        second = collect_episode_data(strategy, env, max_steps=5, n_episodes=2, seed=11)
+
+        self.assertEqual(first, second)
+        self.assertEqual(first["prices"], [[10.0], [10.0]])
+        self.assertEqual(first["demands"], [[90.0], [90.0]])
+        self.assertEqual(first["occupancy"], [[1.0], [1.0]])
+        self.assertEqual(first["revenues"], [[200.0], [200.0]])
 
     def test_greedy_evaluation_repeats_with_same_episode_seed(self):
         env = PricingEnvironment(horizon=20, initial_inventory=100, demand_noise=10)
