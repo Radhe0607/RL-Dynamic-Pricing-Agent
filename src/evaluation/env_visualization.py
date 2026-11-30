@@ -67,7 +67,6 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import numpy as np
 
-from src.demand.demand_simulator import generate_demand
 from src.environment.pricing_env import PricingEnvironment
 from src.demand.config.config import MAX_PRICE, MIN_PRICE
 
@@ -189,6 +188,7 @@ def collect_episode_data(
     max_steps:         int = 200,
     n_episodes:        int = 1,
     n_actions:         int = _N_ACTIONS,
+    seed:              int | None = None,
 ) -> Dict[str, List[List[float]]]:
     """Roll out *n_episodes* and record per-step environment metrics.
 
@@ -208,7 +208,8 @@ def collect_episode_data(
         env               (PricingEnvironment): Gymnasium environment instance.
         max_steps         (int): Hard cap on episode length. Default 200.
         n_episodes        (int): Number of episodes to collect. Default 1.
-        n_actions         (int): Action-space size (for price conversion).
+        n_actions         (int): Action-space size (retained for API compatibility).
+        seed              (int | None): Base reset seed; episode ``i`` uses ``seed + i``.
 
     Returns:
         dict: Keys are metric names; values are lists of per-episode series.
@@ -227,8 +228,9 @@ def collect_episode_data(
     all_revenues:  List[List[float]] = []
     all_steps:     List[int]         = []
 
-    for _ in range(n_episodes):
-        state, _ = env.reset()
+    for episode in range(n_episodes):
+        episode_seed = None if seed is None else seed + episode
+        state, _ = env.reset(seed=episode_seed)
         state    = np.array(state, dtype=np.float32)
 
         ep_prices:    List[float] = []
@@ -238,7 +240,6 @@ def collect_episode_data(
 
         cumulative_bookings = 0
         cumulative_revenue  = 0.0
-        total_capacity      = max_steps * _CAPACITY_PER_STEP  # episode ceiling
 
         for _ in range(max_steps):
             # ── Choose action ─────────────────────────────────────────────
@@ -249,26 +250,21 @@ def collect_episode_data(
             except TypeError:
                 action = strategy_or_agent.select_action(state)        # BaseStrategy
 
-            # ── Derive price and demand ───────────────────────────────────
-            price  = _action_to_price(action, n_actions)
-            demand = generate_demand(price)               # stochastic demand
+            # Record metrics from the same transition used by evaluation.
+            next_state, _, terminated, truncated, info = env.step(action)
+            price = float(info["price"])
+            demand = int(info["demand"])
+            bookings = int(info["units_sold"])
+            revenue = float(info["revenue"])
 
-            # Bookings = fulfilled demand (no inventory cap in the stub)
-            bookings = max(0, demand)
-            revenue  = bookings * price
-
-            # ── Accumulate episode totals ─────────────────────────────────
             cumulative_bookings += bookings
-            cumulative_revenue  += revenue
-            occupancy_frac       = cumulative_bookings / max(total_capacity, 1)
+            cumulative_revenue += revenue
+            occupancy_frac = cumulative_bookings / max(env.initial_inventory, 1)
 
             ep_prices.append(price)
             ep_demands.append(float(demand))
-            ep_occupancy.append(min(1.0, occupancy_frac))  # cap at 100 %
+            ep_occupancy.append(min(1.0, occupancy_frac))
             ep_revenues.append(cumulative_revenue)
-
-            # ── Step the environment ──────────────────────────────────────
-            next_state, _, terminated, truncated, _ = env.step(action)
             state = np.array(next_state, dtype=np.float32)
 
             if terminated or truncated:
@@ -617,6 +613,7 @@ def visualize_environment(
     save_dir:          str  = "outputs/visualizations",
     label:             str  = "Agent",
     n_actions:         int  = _N_ACTIONS,
+    seed:              int | None = None,
 ) -> List[str]:
     """Collect episode data and save all five environment-state PNGs.
 
@@ -644,6 +641,7 @@ def visualize_environment(
         save_dir          (str): Output directory. Default ``outputs/visualizations``.
         label             (str): Human-readable strategy name used in titles.
         n_actions         (int): Action-space size. Default is 5.
+        seed              (int | None): Base reset seed for reproducible episodes.
 
     Returns:
         list[str]: Paths of all saved PNG files (empty strings omitted).
@@ -658,6 +656,7 @@ def visualize_environment(
         max_steps=max_steps,
         n_episodes=n_episodes,
         n_actions=n_actions,
+        seed=seed,
     )
 
     print(f"  [env_viz] Saving plots to {save_dir}/ …")
