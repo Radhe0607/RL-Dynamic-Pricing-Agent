@@ -91,11 +91,6 @@ _FIG_H = 4     # default single-plot height (inches)
 _N_ACTIONS   = 5
 _PRICE_STEP  = (MAX_PRICE - MIN_PRICE) / max(_N_ACTIONS - 1, 1)
 
-# Assumed total capacity for occupancy calculation (units per episode)
-# In the current stub the environment does not expose capacity, so we
-# derive a reasonable proxy from the demand model's base demand.
-_CAPACITY_PER_STEP = 100  # base_demand in demand_simulator.py
-
 
 # ---------------------------------------------------------------------------
 # Internal helpers
