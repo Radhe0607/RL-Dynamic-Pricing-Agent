@@ -160,7 +160,7 @@ def run_evaluation(
     Args:
         checkpoint_path  (str):           Path to a ``.pt`` checkpoint file
                                           produced by ``save_checkpoint``.
-        n_episodes       (int):           Number of evaluation episodes to run.
+        n_episodes       (int):           Positive number of evaluation episodes.
                                           Default is 10.
         cfg              (DQNConfig | None): Config used to construct the agent.
                                           Defaults to ``DQNConfig()`` if omitted.
@@ -195,6 +195,13 @@ def run_evaluation(
               ``"rewards"`` (list[float]), ``"steps"`` (list[int]),
               ``"mean_reward"`` (float), ``"std_reward"`` (float).
     """
+    if (
+        isinstance(n_episodes, bool)
+        or not isinstance(n_episodes, (int, np.integer))
+        or n_episodes < 1
+    ):
+        raise ValueError("n_episodes must be a positive integer.")
+
     if cfg is None:
         cfg = DQNConfig()
 
