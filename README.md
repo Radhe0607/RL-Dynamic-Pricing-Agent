@@ -52,13 +52,13 @@ The repository provides an experiment pipeline for a simulated environment. It h
 
 ## ❓ Problem Statement
 
-Pricing in the travel and hospitality sector is notoriously difficult:
+Dynamic pricing balances uncertain demand against a finite inventory and booking horizon:
 
-- **Demand is stochastic** — it fluctuates daily based on season, events, and competitor prices.
-- **Inventory is perishable** — unsold rooms generate zero revenue.
-- **Traditional rules fail** — fixed or manually tuned prices cannot adapt to real-time demand signals.
+- **Demand varies** — the simulator adds seeded noise to a simple price-sensitive demand function.
+- **Inventory is finite** — unsold units have no terminal value in this experiment.
+- **Policies differ** — fixed, random, rule-based, and learned strategies can be compared under the same simulator assumptions.
 
-Existing revenue management systems rely on rule-based heuristics that require constant manual calibration and cannot generalise to novel demand patterns. This creates a clear need for a data-driven, adaptive pricing strategy.
+This project uses a small controlled simulation to explore those trade-offs. It does not establish how real hotel markets behave or whether an adaptive policy would improve real-world pricing.
 
 ---
 
@@ -66,10 +66,10 @@ Existing revenue management systems rely on rule-based heuristics that require c
 
 | Objective | Description |
 |---|---|
-| **Maximise Revenue** | Learn a pricing policy that maximises total revenue across a booking horizon |
-| **Outperform Baselines** | Beat fixed, random, and rule-based pricing strategies on every KPI |
-| **Generalise** | Adapt to varying demand conditions without human re-tuning |
-| **Interpretability** | Provide analytics, comparison reports, and time-series plots for business stakeholders |
+| **Measure simulated revenue** | Track total reward over the finite simulated booking horizon |
+| **Compare strategies** | Evaluate the DQN agent beside fixed, random, and rule-based baselines |
+| **Check repeatability** | Replay evaluations with an explicit seed and keep the seed in exported summaries |
+| **Inspect behavior** | Use comparison reports, analytics, and time-series plots to examine simulator outcomes |
 
 ---
 
