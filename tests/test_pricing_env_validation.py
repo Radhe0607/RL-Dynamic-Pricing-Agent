@@ -5,6 +5,15 @@ from src.environment.pricing_env import PricingEnvironment
 
 
 class PricingEnvironmentValidationTests(unittest.TestCase):
+    def test_requires_positive_integer_horizon_and_inventory(self):
+        for field in ("horizon", "initial_inventory"):
+            for value in (0, -1, 1.5, True):
+                with self.subTest(field=field, value=value):
+                    with self.assertRaisesRegex(
+                        ValueError, rf"{field} must be a positive integer"
+                    ):
+                        PricingEnvironment(**{field: value})
+
     def test_rejects_non_finite_demand_noise_at_construction(self):
         for demand_noise in (math.nan, math.inf, -math.inf):
             with self.subTest(demand_noise=demand_noise):
