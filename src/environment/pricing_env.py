@@ -14,7 +14,8 @@ class PricingEnvironment(gym.Env):
     Observation: current price, remaining inventory, and remaining periods.
     Actions select one of five evenly spaced prices. Demand decreases with price
     and includes seeded uniform market noise. Reward is realized sales revenue.
-    Horizon and inventory must be positive integers. Demand noise must be finite and non-negative.
+    Horizon and inventory must be positive integers. Demand noise must be finite
+    and non-negative.
     """
 
     metadata = {"render_modes": []}
