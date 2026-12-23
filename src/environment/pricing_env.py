@@ -14,7 +14,7 @@ class PricingEnvironment(gym.Env):
     Observation: current price, remaining inventory, and remaining periods.
     Actions select one of five evenly spaced prices. Demand decreases with price
     and includes seeded uniform market noise. Reward is realized sales revenue.
-    Demand noise must be finite and non-negative.
+    Horizon and inventory must be positive integers. Demand noise must be finite and non-negative.
     """
 
     metadata = {"render_modes": []}
@@ -26,10 +26,16 @@ class PricingEnvironment(gym.Env):
         demand_noise: float = 10.0,
     ) -> None:
         super().__init__()
-        if horizon <= 0:
-            raise ValueError("horizon must be positive")
-        if initial_inventory <= 0:
-            raise ValueError("initial_inventory must be positive")
+        for name, value in (
+            ("horizon", horizon),
+            ("initial_inventory", initial_inventory),
+        ):
+            if (
+                isinstance(value, (bool, np.bool_))
+                or not isinstance(value, (int, np.integer))
+                or value <= 0
+            ):
+                raise ValueError(f"{name} must be a positive integer")
         if demand_noise < 0 or not np.isfinite(demand_noise):
             raise ValueError("demand_noise must be finite and non-negative")
 
