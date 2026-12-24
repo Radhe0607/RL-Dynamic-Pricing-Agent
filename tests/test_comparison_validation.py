@@ -5,7 +5,7 @@ from src.evaluation.comparison import compare_strategies, run_comparison
 
 
 class ComparisonInputValidationTests(unittest.TestCase):
-    def test_run_comparison_rejects_invalid_episode_count_before_loading_checkpoint(self):
+    def test_run_comparison_rejects_invalid_episode_count_before_checkpoint(self):
         for n_episodes in (0, -1, 1.5, True):
             with self.subTest(n_episodes=n_episodes):
                 with self.assertRaisesRegex(
@@ -16,7 +16,7 @@ class ComparisonInputValidationTests(unittest.TestCase):
                         n_episodes=n_episodes,
                     )
 
-    def test_compare_strategies_requires_positive_integer_episode_and_step_counts(self):
+    def test_compare_strategies_validates_episode_and_step_counts(self):
         strategies = [FixedPriceStrategy(action=2)]
         for argument, value in (
             ("n_episodes", 0),
