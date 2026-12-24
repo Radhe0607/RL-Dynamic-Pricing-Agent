@@ -69,6 +69,16 @@ from src.config.dqn_config import DQNConfig
 from src.environment.pricing_env import PricingEnvironment
 
 
+def _require_positive_integer(value: int, name: str) -> None:
+    """Reject booleans and non-integer values for episode and step counts."""
+    if (
+        isinstance(value, (bool, np.bool_))
+        or not isinstance(value, (int, np.integer))
+        or value <= 0
+    ):
+        raise ValueError(f"{name} must be a positive integer.")
+
+
 # ---------------------------------------------------------------------------
 # DQN adapter — wraps DQNAgent to match the BaseStrategy interface
 # ---------------------------------------------------------------------------
@@ -228,6 +238,9 @@ def compare_strategies(
     Returns:
         dict: ``{strategy_name: kpi_dict}`` — one entry per strategy.
     """
+    _require_positive_integer(n_episodes, "n_episodes")
+    _require_positive_integer(max_steps, "max_steps")
+
     env     = PricingEnvironment()
     results = {}
 
@@ -369,6 +382,9 @@ def run_comparison(
     """
     if cfg is None:
         cfg = DQNConfig()
+
+    _require_positive_integer(n_episodes, "n_episodes")
+    _require_positive_integer(cfg.max_steps_per_episode, "max_steps")
 
     os.makedirs(output_dir, exist_ok=True)
 
