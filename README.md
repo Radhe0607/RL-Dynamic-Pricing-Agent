@@ -18,6 +18,18 @@
 
 ---
 
+## Run the portfolio demo
+
+Use Python 3.11 to match CI. After installing dependencies using the Installation Guide below, run these commands from the repository root with the included checkpoint:
+
+```bash
+python -m src.evaluation.evaluate checkpoints/dqn_final.pt
+python -m src.evaluation.comparison checkpoints/dqn_final.pt 20 42
+streamlit run app.py
+```
+
+The comparison writes CSV and JSON results for the DQN and pricing baselines. The dashboard loads the JSON in **Baseline Strategy Comparison**. Sections that use illustrative values are labeled in the dashboard. Results describe the simulated booking environment.
+
 ## 📋 Table of Contents
 
 - [Project Overview](#-project-overview)
