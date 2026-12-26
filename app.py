@@ -469,13 +469,16 @@ def _build_comparison_df(comp_json: Optional[Dict]) -> pd.DataFrame:
     Returns:
         pd.DataFrame: One row per strategy with standardised column names.
     """
-    if comp_json is None:
-        return _generate_demo_comparison()
+    if not isinstance(comp_json, dict):
+        return pd.DataFrame()
 
-    # The comparison JSON has strategy names as top-level keys
+    strategies = comp_json.get("strategies", comp_json)
+    if not isinstance(strategies, dict):
+        return pd.DataFrame()
+
     rows = []
-    for strategy, kpis in comp_json.items():
-        if not isinstance(kpis, dict):
+    for strategy, kpis in strategies.items():
+        if not isinstance(kpis, dict) or "total_revenue" not in kpis:
             continue
         rows.append({
             "Strategy":             strategy,
@@ -485,7 +488,7 @@ def _build_comparison_df(comp_json: Optional[Dict]) -> pd.DataFrame:
             "Occupancy Rate (%)":   round(kpis.get("occupancy_rate",    0.0) * 100, 2),
             "Avg Selling Price (£)": round(kpis.get("avg_selling_price", 0.0), 2),
         })
-    return pd.DataFrame(rows) if rows else _generate_demo_comparison()
+    return pd.DataFrame(rows)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -959,6 +962,9 @@ def main() -> None:
 
     comp_json      = _load_comparison_json(COMPARISON_JSON)
     comparison_df  = _build_comparison_df(comp_json)
+    comparison_is_demo = comparison_df.empty
+    if comparison_is_demo:
+        comparison_df = _generate_demo_comparison()
 
     real_eval      = _load_eval_summary_json(REPORTS_DIR)
     if real_eval and "kpis" in real_eval:
@@ -987,6 +993,7 @@ def main() -> None:
     # Section 1 — Training Summary
     # ════════════════════════════════════════════════════════════════════════
     _section("📊 Training Summary")
+    st.caption("Episode counts and rewards use the training log when available. The epsilon and duration cards show illustrative values.")
 
     c1, c2, c3, c4, c5 = st.columns(5)
     kpi_cards = [
@@ -1019,6 +1026,8 @@ def main() -> None:
     # Section 2 — Pricing Performance KPIs
     # ════════════════════════════════════════════════════════════════════════
     _section("💰 Pricing Performance (DQN Agent)")
+    if not (real_eval and "kpis" in real_eval):
+        st.caption("Illustrative pricing KPIs. Run checkpoint evaluation to populate these cards.")
 
     dqn_row = comparison_df[comparison_df["Strategy"] == "DQN Agent"]
 
@@ -1091,6 +1100,10 @@ def main() -> None:
     # Section 4 — Baseline Comparison
     # ════════════════════════════════════════════════════════════════════════
     _section("🏁 Baseline Strategy Comparison")
+    if comparison_is_demo:
+        st.caption("Illustrative data. Run the comparison CLI to see your simulator results.")
+    else:
+        st.caption("Simulator results loaded from outputs/comparison_results.json.")
 
     # Styled comparison table
     st.markdown("##### 📋 Full KPI Comparison Table")
@@ -1143,6 +1156,7 @@ def main() -> None:
     # Section 5 — Price & Demand Trends
     # ════════════════════════════════════════════════════════════════════════
     _section("📈 Price & Demand Trends (Single Episode)")
+    st.caption("Illustrative price and demand series.")
 
     st.plotly_chart(
         _chart_price_demand(trend_df),
