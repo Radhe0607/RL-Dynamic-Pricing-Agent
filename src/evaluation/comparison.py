@@ -295,6 +295,8 @@ def _save_json(
 ) -> None:
     """Write the comparison results to a JSON file with metadata.
 
+    Accepted NumPy episode and step counts are exported as JSON integers.
+
     Args:
         results    (dict):  Output of ``compare_strategies``.
         filepath   (str):   Destination JSON path.
@@ -305,8 +307,8 @@ def _save_json(
     """
     payload = {
         "generated_at": datetime.now(tz=timezone.utc).isoformat(),
-        "n_episodes":   n_episodes,
-        "max_steps":    max_steps,
+        "n_episodes":   int(n_episodes),
+        "max_steps":    int(max_steps),
         "seed":         seed,
         "dqn_checkpoint": checkpoint,
         "strategies":   results,
